@@ -111,12 +111,12 @@ function startCamera2() {
   }
 }
 
-window.teachMouse = function (something, event) {
+function teachMouse(something, event) {
   something.dataset.time = Date.now();
   something.dataset.pos = event.clientX;
-};
+}
 
-window.teachUp = function (something, event) {
+function teachUp(something, event) {
   if (
     Date.now() - something.dataset.time < 200 &&
     Math.abs(event.clientX - something.dataset.pos) < 20
@@ -163,7 +163,19 @@ window.teachUp = function (something, event) {
       });
     });
   }
-};
+}
+
+// The cards are rebuilt for every new question, and the security policy blocks handlers written
+// as attributes, so listen on their container.
+for (const [type, handler] of [
+  ["mousedown", teachMouse],
+  ["mouseup", teachUp],
+]) {
+  teach.addEventListener(type, function (event) {
+    const card = event.target.closest(".teach-card[data-id]");
+    if (card) handler(card, event);
+  });
+}
 
 overall.addEventListener("mouseup", function () {
   button.style.display = "none";
@@ -357,7 +369,7 @@ function populateQuestions(questions) {
     const safePhoto = escapeHtml(question.photo);
     const safeId = escapeHtml(question._id);
     const safeSubject = escapeHtml(question.subject);
-    newHtml += `<div class="teach-card" style="background-image: url(${safePhoto})" data-id="${safeId}" onmousedown="teachMouse(this, event)" onmouseup="teachUp(this, event)"><p>${safeSubject}</p></div>`;
+    newHtml += `<div class="teach-card" style="background-image: url(${safePhoto})" data-id="${safeId}"><p>${safeSubject}</p></div>`;
   }
   teach.innerHTML = newHtml;
 }
